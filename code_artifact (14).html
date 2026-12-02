@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة مستر بكري خليفة للامتحانات الإلكترونية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .soft-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 1.15rem;
+      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08);
+    }
+    .ltr-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #examResultCard,
+      #examResultCard * {
+        visibility: visible;
+      }
+      #examResultCard {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      #printExamResultBtn {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 pb-12">
+
+  <!-- إشعارات المنصة -->
+  <div id="platformToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-bold"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center font-black text-xl shadow">
+          ب
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-slate-900">منصة مستر بكري خليفة للامتحانات الإلكترونية</h1>
+          <p class="text-xs text-slate-500 font-semibold">التعليم الفني الصناعي — قسم الحاسبات وقسم الإلكترونيات (الصف الأول • الثاني • الثالث)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-extrabold">
+          الامتحانات: <span id="totalExamsCountBadge" class="ltr-num">0</span>
+        </span>
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold">
+          النتائج: <span id="totalResultsCountBadge" class="ltr-num">0</span>
+        </span>
+        <button id="modeStudentBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer shadow">
+          وضع الطالب (أداء الامتحان)
+        </button>
+        <button id="modeTeacherBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-900 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+          وضع المعلم (إضافة وحذف)
+        </button>
+        <button id="toggleGradesModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+          سجل الدرجات
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- قسم اختيار القسم والصف الدراسي -->
+    <section class="soft-panel p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm sm:text-base font-black text-slate-900">1. اختر القسم والصف الدراسي لعرض امتحاناته:</h2>
+        <span id="activeDeptGradeLabel" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold">
+          قسم الحاسبات • الصف الثاني
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- قسم الحاسبات -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <button type="button" data-dept="computers" class="dept-btn w-full py-2.5 px-4 rounded-xl border font-black text-sm transition cursor-pointer bg-sky-100 border-sky-500 text-sky-900 text-right">
+            💻 قسم الحاسبات
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-dept="computers" data-grade="1" class="dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100">
+              الصف الأول
+            </button>
+            <button type="button" data-dept="computers" data-grade="2" class="dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-emerald-100 border-emerald-500 text-emerald-900">
+              الصف الثاني
+            </button>
+            <button type="button" data-dept="computers" data-grade="3" class="dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100">
+              الصف الثالث
+            </button>
+          </div>
+        </div>
+
+        <!-- قسم الإلكترونيات -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <button type="button" data-dept="electronics" class="dept-btn w-full py-2.5 px-4 rounded-xl border font-black text-sm transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100 text-right">
+            🔌 قسم الإلكترونيات
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-dept="electronics" data-grade="1" class="dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100">
+              الصف الأول
+            </button>
+            <button type="button" data-dept="electronics" data-grade="2" class="dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100">
+              الصف الثاني
+            </button>
+            <button type="button" data-dept="electronics" data-grade="3" class="dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100">
+              الصف الثالث
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- قائمة امتحانات الصف المختار -->
+      <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="gradeExamsPickerTitle" class="text-xs sm:text-sm font-black text-sky-950">
+            امتحانات الصف الثاني — قسم الحاسبات
+          </span>
+          <span id="examsInCurrentFilterBadge" class="px-2.5 py-0.5 rounded-full bg-white border border-sky-300 text-sky-900 text-xs font-extrabold">
+            5 امتحان
+          </span>
+        </div>
+        <div id="gradeExamsButtonsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- وضع الطالب -->
+    <section id="studentExamSection" class="space-y-6">
+
+      <!-- بطاقة بيانات الطالب والامتحان المختار فقط -->
+      <div class="soft-panel p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="activeExamDeptGradeTag" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold">قسم الحاسبات • الصف الثاني</span>
+              <span id="activeExamQuestionsCountTag" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 text-xs font-extrabold">20 سؤال</span>
+              <span id="activeExamDurationTag" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">المدة: 40 دقيقة</span>
+            </div>
+            <h2 id="activeExamTitle" class="text-base sm:text-xl font-black text-slate-900 pt-1">اختر امتحاناً من القائمة</h2>
+            <p id="activeExamDescription" class="text-xs sm:text-sm text-slate-600"></p>
+          </div>
+
+          <div class="flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow">
+            <span class="text-xs text-slate-300 font-bold">الوقت المتبقي:</span>
+            <span id="examTimerDisplay" class="text-lg sm:text-xl font-black text-amber-400 ltr-num">40:00</span>
+            <button id="startOrResetTimerBtn" type="button" title="إعادة ضبط المؤقت" class="mr-1 px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold cursor-pointer">
+              ↻
+            </button>
+          </div>
+        </div>
+
+        <!-- بيانات الطالب وزر البدء -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label for="studentNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">اسم الطالب الثلاثي:</label>
+            <input id="studentNameInput" type="text" placeholder="اكتب اسمك هنا..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-sky-600 focus:outline-none text-xs sm:text-sm font-bold" />
+          </div>
+          <div>
+            <label for="studentClassInput" class="block text-xs font-extrabold text-slate-700 mb-1">الفصل الدراسي:</label>
+            <input id="studentClassInput" type="text" placeholder="مثال: 2 / 1 حاسبات" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-sky-600 focus:outline-none text-xs sm:text-sm font-bold" />
+          </div>
+          <div>
+            <label for="studentSeatInput" class="block text-xs font-extrabold text-slate-700 mb-1">رقم الجلوس (اختياري):</label>
+            <input id="studentSeatInput" type="text" placeholder="مثال: 1024" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-sky-600 focus:outline-none text-xs sm:text-sm font-bold ltr-num" />
+          </div>
+          <div>
+            <button id="startExamBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-l from-emerald-600 to-sky-600 hover:from-emerald-500 hover:to-sky-500 text-white font-black text-xs sm:text-sm shadow-md cursor-pointer transition">
+              ▶ بدء الامتحان الآن
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- منطقة الأسئلة ولوحة مفاتيح الأسئلة الجانبية -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <span id="currentQuestionIndicator" class="text-xs sm:text-sm font-black text-slate-800">السؤال 1 من 20</span>
+            <span id="answeredProgressText" class="text-xs font-extrabold text-emerald-700">تمت الإجابة على 0 من 20 سؤال</span>
+          </div>
+          <div id="studentQuestionsContainer"></div>
+        </div>
+
+        <!-- لوحة مفاتيح أرقام الأسئلة -->
+        <aside class="lg:col-span-4 soft-panel p-4 space-y-3 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h3 class="text-xs sm:text-sm font-black text-slate-900">لوحة مفاتيح الأسئلة</h3>
+            <span id="keypadSolvedBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">0 محلول</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-sky-600 inline-block"></span> الحالي</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> تم حله</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> لم يُحل</span>
+          </div>
+          <div id="questionKeypadGrid" class="grid grid-cols-5 gap-2"></div>
+        </aside>
+      </div>
+
+      <!-- شاشة النتيجة والإجابات النموذجية بعد التسليم -->
+      <section id="examResultCard" class="hidden soft-panel p-5 sm:p-6 space-y-5 border-2 border-emerald-500">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h3 class="text-base sm:text-xl font-black text-emerald-800">✓ نتيجة الامتحان الإلكتروني المعتمدة</h3>
+            <p id="examResultSummaryText" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="examScoreBadge" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-sm sm:text-base ltr-num">0 / 20</span>
+            <button id="printExamResultBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+              🖨️ طباعة النتيجة
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] text-slate-500 font-bold">اسم الطالب</div>
+            <div id="resultStudentName" class="text-sm font-black text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] text-slate-500 font-bold">الفصل ورقم الجلوس</div>
+            <div id="resultStudentClass" class="text-sm font-black text-slate-900 mt-0.5">-</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] text-emerald-700 font-bold">النتيجة النهائية</div>
+            <div id="resultStudentScore" class="text-sm font-black text-emerald-900 mt-0.5 ltr-num">-</div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-sm font-black text-slate-900">نموذج الإجابات الصحيحة لجميع أسئلة الامتحان:</h4>
+          <div id="examAnswersReviewList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </section>
+
+    <!-- وضع المعلم -->
+    <section id="teacherPanelSection" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. إنشاء امتحان جديد -->
+        <div class="soft-panel p-5 space-y-4">
+          <h2 class="text-base font-black text-slate-900 border-b border-slate-200 pb-2.5">1. إضافة امتحان جديد</h2>
+          <form id="createExamForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">القسم:</label>
+                <select id="newExamDept" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold">
+                  <option value="computers">قسم الحاسبات</option>
+                  <option value="electronics">قسم الإلكترونيات</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">الصف الدراسي:</label>
+                <select id="newExamGrade" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold">
+                  <option value="1">الصف الأول</option>
+                  <option value="2" selected>الصف الثاني</option>
+                  <option value="3">الصف الثالث</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">عنوان الامتحان:</label>
+              <input id="newExamTitle" type="text" required placeholder="مثال: امتحان صيانة الحاسب - الوحدة الأولى" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">المدة (بالدقائق):</label>
+                <input id="newExamDuration" type="number" min="5" max="180" value="40" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold ltr-num" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">وصف مختصر:</label>
+                <input id="newExamDesc" type="text" placeholder="وصف محتوى الامتحان..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs sm:text-sm cursor-pointer">
+              + حفظ الامتحان الجديد
+            </button>
+          </form>
+        </div>
+
+        <!-- 2. إضافة سؤال إلى امتحان -->
+        <div class="soft-panel p-5 space-y-4">
+          <h2 class="text-base font-black text-slate-900 border-b border-slate-200 pb-2.5">2. إضافة سؤال جديد (جميع الأنواع)</h2>
+          <form id="addQuestionForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">اختر الامتحان المستهدف:</label>
+                <select id="targetExamSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">نوع السؤال:</label>
+                <select id="qTypeSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold">
+                  <option value="mcq">اختيار من متعدد</option>
+                  <option value="tf">صح أم خطأ</option>
+                  <option value="diagram">رسمة وكتابة البيانات</option>
+                  <option value="matching">توصيل بالأرقام</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">رأس السؤال:</label>
+              <input id="qPromptInput" type="text" required placeholder="اكتب نص السؤال هنا..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
+            </div>
+
+            <!-- حقول الاختيار من متعدد -->
+            <div id="builderMcqFields" class="space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="mcqOpt0" type="text" placeholder="الاختيار الأول" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                <input id="mcqOpt1" type="text" placeholder="الاختيار الثاني" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                <input id="mcqOpt2" type="text" placeholder="الاختيار الثالث" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+                <input id="mcqOpt3" type="text" placeholder="الاختيار الرابع" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">الإجابة الصحيحة:</label>
+                <select id="mcqCorrectIndex" class="w-full px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-bold">
+                  <option value="0">الاختيار الأول</option>
+                  <option value="1">الاختيار الثاني</option>
+                  <option value="2">الاختيار الثالث</option>
+                  <option value="3">الاختيار الرابع</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- حقول الصح والخطأ -->
+            <div id="builderTfFields" class="hidden">
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">الإجابة الصحيحة:</label>
+              <select id="tfCorrectSelect" class="w-full px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-bold">
+                <option value="true">✓ صح</option>
+                <option value="false">✕ خطأ</option>
+              </select>
+            </div>
+
+            <!-- حقول الرسمة -->
+            <div id="builderDiagramFields" class="hidden space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">اختر رسمة جاهزة:</label>
+                  <select id="diagramPresetSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold">
+                    <option value="cleaning">أدوات تنظيف الحاسب (1-4)</option>
+                    <option value="gpu">مكونات كارت الشاشة (1-3)</option>
+                    <option value="sound">مخارج كارت الصوت (1-4)</option>
+                    <option value="hdd">أقسام القرص الصلب (1-3)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">أو ارفع صورة من جهازك:</label>
+                  <input id="diagramFileInput" type="file" accept="image/*" class="w-full text-xs" />
+                </div>
+              </div>
+              <div id="diagramBuilderPreview" class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex justify-center text-xs text-slate-400"></div>
+              <div id="diagramLabelsRows" class="space-y-2"></div>
+              <button id="addDiagramLabelRowBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold text-xs cursor-pointer">
+                + إضافة رقم بيان جديد
+              </button>
+            </div>
+
+            <!-- حقول التوصيل -->
+            <div id="builderMatchingFields" class="hidden space-y-2">
+              <div id="matchingPairsRows" class="space-y-2"></div>
+              <button id="addMatchingPairBtn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-100 text-purple-900 font-bold text-xs cursor-pointer">
+                + إضافة صف توصيل جديد
+              </button>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm cursor-pointer">
+              ✓ إضافة السؤال إلى الامتحان
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- 3. إدارة وحذف الامتحانات الموجودة -->
+      <div class="soft-panel p-5 space-y-3">
+        <h2 class="text-base font-black text-slate-900 border-b border-slate-200 pb-2.5">3. إدارة وحذف الامتحانات الموجودة</h2>
+        <div id="teacherManageExamsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- سجل درجات الطلاب -->
+    <section id="gradesSection" class="hidden soft-panel p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h2 class="text-base font-black text-slate-900">سجل درجات الطلاب</h2>
+        <button id="closeGradesBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-bold cursor-pointer">إغلاق</button>
+      </div>
+      <div id="gradesTableContainer" class="overflow-x-auto"></div>
+    </section>
+
+  </main>
+
+  <!-- نافذة تأكيد تسليم الامتحان -->
+  <div id="submissionConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200">
+      <h3 class="text-base sm:text-lg font-black text-slate-900">تأكيد تسليم الامتحان</h3>
+      <p id="submissionConfirmDetails" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelSubmissionBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
+          مراجعة الإجابات
+        </button>
+        <button id="confirmAndShowResultBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm cursor-pointer">
+          تأكيد التسليم وعرض النتيجة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد حذف امتحان -->
+  <div id="deleteExamConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border border-slate-200">
+      <h3 class="text-base sm:text-lg font-black text-rose-700">تأكيد مسح الامتحان</h3>
+      <p id="deleteExamConfirmText" class="text-xs sm:text-sm text-slate-600 leading-relaxed">هل أنت متأكد من رغبتك في مسح هذا الامتحان نهائياً؟</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="cancelDeleteExamBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer">
+          إلغاء
+        </button>
+        <button id="confirmDeleteExamBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs sm:text-sm cursor-pointer">
+          نعم، امسح الامتحان
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EXAM_STORAGE_KEY = "mr_bakry_khalifa_exams_v1";
+
+    const DEPT_NAMES = {
+      computers: "قسم الحاسبات",
+      electronics: "قسم الإلكترونيات"
+    };
+
+    const GRADE_NAMES = {
+      1: "الصف الأول",
+      2: "الصف الثاني",
+      3: "الصف الثالث"
+    };
+
+    function buildDiagramSvg(preset) {
+      const svgs = {
+        cleaning: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="210" viewBox="0 0 520 210">
+          <rect width="520" height="210" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="25" y="25" width="220" height="70" rx="10" fill="#ffedd5" stroke="#f97316" stroke-width="2"/>
+          <circle cx="52" cy="60" r="15" fill="#ea580c"/><text x="52" y="65" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+          <text x="148" y="65" font-size="14" font-weight="bold" fill="#7c2d12" text-anchor="middle">جهاز نفخ الهواء</text>
+          <rect x="275" y="25" width="220" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <circle cx="302" cy="60" r="15" fill="#1d4ed8"/><text x="302" y="65" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+          <text x="398" y="65" font-size="14" font-weight="bold" fill="#1e3a8a" text-anchor="middle">بخاخ تنظيف جاف (AKAI)</text>
+          <rect x="25" y="115" width="220" height="70" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="52" cy="150" r="15" fill="#0369a1"/><text x="52" y="155" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+          <text x="148" y="155" font-size="14" font-weight="bold" fill="#0c4a6e" text-anchor="middle">سائل تنظيف الشاشات</text>
+          <rect x="275" y="115" width="220" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <circle cx="302" cy="150" r="15" fill="#15803d"/><text x="302" y="155" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+          <text x="398" y="155" font-size="14" font-weight="bold" fill="#14532d" text-anchor="middle">قطعة قماش ناعمة</text>
+        </svg>`,
+        gpu: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="210" viewBox="0 0 520 210">
+          <rect width="520" height="210" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="70" y="35" width="380" height="125" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <rect x="130" y="62" width="90" height="70" rx="8" fill="#38bdf8"/>
+          <circle cx="175" cy="97" r="16" fill="#0f172a"/><text x="175" y="102" font-size="15" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+          <rect x="330" y="55" width="95" height="32" rx="6" fill="#f59e0b"/>
+          <circle cx="377" cy="71" r="13" fill="#0f172a"/><text x="377" y="76" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+          <rect x="330" y="102" width="95" height="32" rx="6" fill="#a855f7"/>
+          <circle cx="377" cy="118" r="13" fill="#0f172a"/><text x="377" y="123" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+          <text x="260" y="190" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">مخطط كارت الشاشة: (1) المعالج الرسومي • (2) منفذ رقمي حديث • (3) منفذ شاشة رقمي عريض</text>
+        </svg>`,
+        sound: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="210" viewBox="0 0 520 210">
+          <rect width="520" height="210" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="40" y="55" width="440" height="95" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+          <circle cx="110" cy="102" r="24" fill="#f8fafc" stroke="#475569" stroke-width="3"/><text x="110" y="108" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">1</text>
+          <circle cx="210" cy="102" r="24" fill="#3b82f6"/><text x="210" y="108" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+          <circle cx="310" cy="102" r="24" fill="#ec4899"/><text x="310" y="108" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+          <circle cx="410" cy="102" r="24" fill="#22c55e"/><text x="410" y="108" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+          <text x="260" y="185" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">منافذ كارت الصوت: (1) أبيض • (2) أزرق • (3) وردي • (4) أخضر</text>
+        </svg>`,
+        hdd: `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="210" viewBox="0 0 520 210">
+          <rect width="520" height="210" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="65" y="45" width="390" height="110" rx="12" fill="#334155"/>
+          <rect x="90" y="115" width="160" height="28" rx="5" fill="#facc15"/><text x="170" y="134" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">1 (40 سن)</text>
+          <rect x="265" y="115" width="75" height="28" rx="5" fill="#38bdf8"/><text x="302" y="134" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">2 (Jumper)</text>
+          <rect x="355" y="115" width="80" height="28" rx="5" fill="#f87171"/><text x="395" y="134" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">3 (4 أطراف)</text>
+          <text x="260" y="185" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">منافذ القرص الصلب من نوع IDE: (1) البيانات • (2) الجمبر • (3) الطاقة</text>
+        </svg>`
+      };
+      const raw = svgs[preset] || svgs.cleaning;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(raw)}`;
+    }
+
+    function createSecondYearComputerExams() {
+      return [
+        {
+          id: "comp2-exam-1",
+          dept: "computers",
+          grade: 2,
+          title: "الامتحان (1): أنواع الصيانة والعدد والأدوات",
+          description: "يشمل الصيانة الدورية والوقائية والعلاجية وأدوات الفك والقياس والاختبار.",
+          durationMinutes: 40,
+          questions: [
+            { id: "e1q1", type: "mcq", prompt: "الصيانة التي تتم بعد عدد معين من ساعات التشغيل أو على فترات زمنية محددة للوقاية من الأعطال هي:", options: ["الصيانة العلاجية", "الصيانة الدورية", "الصيانة الوقائية", "الصيانة الطارئة"], correctIndex: 1 },
+            { id: "e1q2", type: "mcq", prompt: "الصيانة التي تتم في أي وقت حسب الحاجة لحماية الجهاز من الغبار والأتربة والصدأ هي:", options: ["الصيانة الوقائية", "الصيانة الدورية", "الصيانة العلاجية", "صيانة البرمجيات"], correctIndex: 0 },
+            { id: "e1q3", type: "mcq", prompt: "الصيانة التي تتم عند حدوث العطل فعلياً في الجهاز بغرض إصلاحه هي:", options: ["الصيانة الدورية", "الصيانة الوقائية", "الصيانة العلاجية", "الصيانة التنبؤية"], correctIndex: 2 },
+            { id: "e1q4", type: "mcq", prompt: "يُفضل أن تكون مجموعة المفكات المستخدمة في صيانة الحاسب ذات رأس:", options: ["بلاستيكية", "مغناطيسية", "خشبية", "مطاطية"], correctIndex: 1 },
+            { id: "e1q5", type: "mcq", prompt: "الأداة المستخدمة لمسك المكونات الصغيرة والمساعدة عند اللحام والتقاط الأجزاء الدقيقة هي:", options: ["البلاور", "الجفت (Tweezers)", "كارت التيستر", "سوار المعصم"], correctIndex: 1 },
+            { id: "e1q6", type: "mcq", prompt: "يستخدم الكشاف الضوئي في صيانة الحاسب لـ:", options: ["قياس فرق الجهد", "تفريغ الشحنات الاستاتيكية", "رؤية المناطق المظلمة واكتشاف الحروق والرطوبة", "نفخ الأتربة"], correctIndex: 2 },
+            { id: "e1q7", type: "mcq", prompt: "تُستخدم العدسة المكبرة أثناء الصيانة لـ:", options: ["فحص اللوحة الأم من الحروق والبحث عن المسامير الساقطة", "تثبيت نظام التشغيل", "تبريد المعالج", "قياس المقاومة"], correctIndex: 0 },
+            { id: "e1q8", type: "mcq", prompt: "يُستخدم جهاز الأفوميتر (Multi Meter) لقياس كل مما يلي ما عدا:", options: ["التيار الكهربي", "فرق الجهد والمقاومة", "فحص الدايود", "سرعة القرص الصلب"], correctIndex: 3 },
+            { id: "e1q9", type: "mcq", prompt: "يعمل سوار المعصم (مفرغ الشحنات الاستاتيكية) على:", options: ["زيادة سرعة الرام", "تفريغ الشحنات الاستاتيكية إلى الأرض لحماية الفني والمكونات", "قياس حرارة المعالج", "عرض أكواد البايوس"], correctIndex: 1 },
+            { id: "e1q10", type: "mcq", prompt: "يُستخدم كارت التيستر (Mother Board Tester) في:", options: ["تنظيف الشاشة", "عرض أكواد البايوس على اللوحة الأم لتحديد الأعطال", "تخزين البيانات", "إصدار الصوت"], correctIndex: 1 },
+            { id: "e1q11", type: "tf", prompt: "تُستخدم شنطة العدة (Bag) لحفظ جميع أدوات الصيانة لسهولة الوصول إليها عند الحاجة.", correctBoolean: true },
+            { id: "e1q12", type: "tf", prompt: "يُستخدم مزيل الأتربة (Blower) لإزالة الأتربة والجزيئات المتراكمة داخل علبة النظام.", correctBoolean: true },
+            { id: "e1q13", type: "tf", prompt: "الصيانة العلاجية تتم قبل حدوث العطل لمنع تراكم الأتربة.", correctBoolean: false },
+            { id: "e1q14", type: "tf", prompt: "يمكن فحص الدايود وقياس فرق الجهد باستخدام جهاز الأفوميتر.", correctBoolean: true },
+            { id: "e1q15", type: "tf", prompt: "سوار المعصم يُلف حول القدم ولا يتصل بالأرضي.", correctBoolean: false },
+            { id: "e1q16", type: "tf", prompt: "تساعد الرأس المغناطيسية للمفكات على التقاط المسامير بسهولة داخل الكيسة.", correctBoolean: true },
+            {
+              id: "e1q17",
+              type: "diagram",
+              prompt: "ادرس الرسم التوضيحي لأدوات التنظيف ثم اكتب اسم الأداة أمام كل رقم:",
+              imageSrc: buildDiagramSvg("cleaning"),
+              labels: [
+                { num: "1", answer: "البلاور" },
+                { num: "2", answer: "بخاخ" },
+                { num: "3", answer: "سائل تنظيف" },
+                { num: "4", answer: "فوطة" }
+              ]
+            },
+            {
+              id: "e1q18",
+              type: "matching",
+              prompt: "صل كل أداة في العمود (أ) بوظيفتها المناسبة في العمود (ب) بكتابة الرقم:",
+              leftItems: ["الأفوميتر", "كارت التيستر", "الجفت (Tweezers)"],
+              rightItems: ["التقاط الأجزاء الصغيرة والمساعدة في اللحام", "قياس التيار والجهد والمقاومة والدايود", "عرض أكواد البايوس لتحديد الأعطال"],
+              correctNumbers: [2, 3, 1]
+            },
+            {
+              id: "e1q19",
+              type: "matching",
+              prompt: "صل نوع الصيانة في العمود (أ) بتوقيتها في العمود (ب) بكتابة الرقم:",
+              leftItems: ["الصيانة الدورية", "الصيانة الوقائية", "الصيانة العلاجية"],
+              rightItems: ["تتم عند حدوث العطل فعلياً", "تتم على فترات زمنية محددة", "تتم في أي وقت للحماية من الغبار والصدأ"],
+              correctNumbers: [2, 3, 1]
+            },
+            { id: "e1q20", type: "mcq", prompt: "عند استخدام البلاور في إزالة الأتربة من الحاسب يجب ارتداء:", options: ["نظارة شمسية", "الكمامة", "خوذة حديدية", "سماعة رأس"], correctIndex: 1 }
+          ]
+        },
+        {
+          id: "comp2-exam-2",
+          dept: "computers",
+          grade: 2,
+          title: "الامتحان (2): خطوات تنظيف الحاسب والفحص الظاهري",
+          description: "يتناول تنظيف المكونات المادية والبرمجية والفحص الظاهري ومسببات الأعطال.",
+          durationMinutes: 40,
+          questions: [
+            { id: "e2q1", type: "mcq", prompt: "ينقسم تنظيف جهاز الحاسب والملحقات إلى مرحلتين هما:", options: ["تنظيف الشاشة والكيبورد فقط", "تنظيف المكونات المادية وتنظيف البرمجيات", "تنظيف الكابلات والماوس", "تنظيف الهارد والرام فقط"], correctIndex: 1 },
+            { id: "e2q2", type: "mcq", prompt: "أول خطوة عند البدء في تنظيف الكمبيوتر من الداخل هي:", options: ["نزع الذاكرة العشوائية", "إغلاق الجهاز بشكل نهائي وفصل الكهرباء", "مسح الشاشة بالسائل", "تشغيل البلاور مباشرة"], correctIndex: 1 },
+            { id: "e2q3", type: "mcq", prompt: "من فوائد صيانة الحاسب وتنظيفه من الأتربة والغبار:", options: ["زيادة سرعة الأداء والمحافظة على الهاردوير لفترة أطول", "تقليل مساحة القرص الصلب", "إتلاف مروحة المعالج", "حذف نظام التشغيل"], correctIndex: 0 },
+            { id: "e2q4", type: "mcq", prompt: "تتم صيانة نظام التشغيل عن طريق:", options: ["غسل اللوحة الأم بالماء", "إزالة البرمجيات غير المستخدمة والملفات المؤقتة", "فك المعالج", "تغيير كابل الباور"], correctIndex: 1 },
+            { id: "e2q5", type: "mcq", prompt: "تنقسم الأعطال التي تصيب جهاز الحاسب إلى نوعين رئيسيين هما:", options: ["أعطال شاشة وطابعة", "أعطال مادية (Hardware) وأعطال برمجية (Software)", "أعطال داخلية وخارجية فقط", "أعطال كهرباء وشبكة"], correctIndex: 1 },
+            { id: "e2q6", type: "mcq", prompt: "تُعد الفيروسات من:", options: ["الأعطال المادية", "الأعطال البرمجية التي تؤدي لتعطل الحاسب", "أدوات التنظيف", "مكونات اللوحة الأم"], correctIndex: 1 },
+            { id: "e2q7", type: "mcq", prompt: "أي مما يلي يُعد من مسببات أعطال أجهزة الحاسب؟", options: ["سوء التصنيع وسوء الاستخدام والظروف المحيطة كالرطوبة والغبار", "تنظيف الجهاز دورياً", "استخدام برامج الحماية", "تثبيت الكروت جيداً"], correctIndex: 0 },
+            { id: "e2q8", type: "mcq", prompt: "يستخدم بلاور الهواء أثناء التنظيف الداخلي في إزالة الأتربة من:", options: ["مروحة الباور سبلاي ومروحة البروسيسور", "سطح المكتب فقط", "أيقونات الويندوز", "ملفات النظام المؤقتة"], correctIndex: 0 },
+            { id: "e2q9", type: "mcq", prompt: "عند الفحص الظاهري لمكونات الحاسب يجب التأكد من:", options: ["وجود الرام وكرت الشاشة ومروحة المعالج في أماكنها وعدم وجود سوائل مسكوبة", "تغيير المعالج فوراً", "فرمتة القرص الصلب", "فصل كابل الباور أثناء التشغيل"], correctIndex: 0 },
+            { id: "e2q10", type: "mcq", prompt: "من طرق تشخيص أعطال الحاسب عند بدء التشغيل:", options: ["الشيفرات المسموعة على شكل صفارات صوتية تختلف بعددها حسب العطل", "تغيير لون الشاشة", "فصل لوحة المفاتيح", "زيادة سطوع الشاشة"], correctIndex: 0 },
+            { id: "e2q11", type: "tf", prompt: "يتم تنظيف الكابلات المتصلة بالحاسب بعد نزعها باستخدام فوطة مبللة أو مناديل ورقية.", correctBoolean: true },
+            { id: "e2q12", type: "tf", prompt: "يجب نزع الذاكرة العشوائية (RAM) بعنف وقوة لتنظيف مكان تركيبها.", correctBoolean: false },
+            { id: "e2q13", type: "tf", prompt: "الرطوبة والغبار من الظروف المحيطة السيئة التي تسبب أعطال الحاسب.", correctBoolean: true },
+            { id: "e2q14", type: "tf", prompt: "تنظيف الحاسب بانتظام يوفر المال الناتج عن الصيانة الخارجية.", correctBoolean: true },
+            { id: "e2q15", type: "tf", prompt: "يُنظف الحاسب من الخارج بعد الانتهاء من التنظيف الداخلي بفوطة مبللة بسائل التنظيف.", correctBoolean: true },
+            { id: "e2q16", type: "tf", prompt: "ارتفاع درجة حرارة مكونات الحاسب الداخلية لا يؤثر على كفاءة الجهاز.", correctBoolean: false },
+            {
+              id: "e2q17",
+              type: "diagram",
+              prompt: "اكتب أسماء الأدوات المستخدمة في التنظيف الموضحة بالأرقام من (1) إلى (4):",
+              imageSrc: buildDiagramSvg("cleaning"),
+              labels: [
+                { num: "1", answer: "بلاور" },
+                { num: "2", answer: "بخاخ" },
+                { num: "3", answer: "سائل" },
+                { num: "4", answer: "فوطة" }
+              ]
+            },
+            {
+              id: "e2q18",
+              type: "matching",
+              prompt: "صل كل مصطلح في العمود (أ) بما يناسبه في العمود (ب):",
+              leftItems: ["Hardware Cleaning", "Software Cleaning", "الفيروسات"],
+              rightItems: ["من مسببات الأعطال البرمجية", "تنظيف المكونات المادية للحاسب", "إزالة البرامج غير المستخدمة والملفات المؤقتة"],
+              correctNumbers: [2, 3, 1]
+            },
+            {
+              id: "e2q19",
+              type: "matching",
+              prompt: "صل خطوة التنظيف في العمود (أ) بالوسيلة المناسبة لها في العمود (ب):",
+              leftItems: ["إزالة الأتربة من مروحة المعالج", "تنظيف شاشة الكمبيوتر", "تنظيف الكابلات المنزوعة"],
+              rightItems: ["فوطة مبللة أو مناديل ورقية", "بلاور الهواء مع ارتداء كمامة", "فوطة ناعمة وسائل تنظيف الشاشات"],
+              correctNumbers: [2, 3, 1]
+            },
+            { id: "e2q20", type: "mcq", prompt: "تختلف عدد الصفارات الصوتية المسموعة عند بدء تشغيل الحاسب حسب:", options: ["نوع العطل الموجود بالجهاز", "لون علبة النظام", "حجم الشاشة", "نوع الماوس"], correctIndex: 0 }
+          ]
+        },
+        {
+          id: "comp2-exam-3",
+          dept: "computers",
+          grade: 2,
+          title: "الامتحان (3): برامج تشخيص الأعطال و BIOS و UEFI",
+          description: "يغطي POST وأداة Performance Monitor والفرق بين BIOS و UEFI ورسائل الخطأ.",
+          durationMinutes: 40,
+          questions: [
+            { id: "e3q1", type: "mcq", prompt: "برنامج يقوم باختبار القطع الأساسية عند بداية تشغيل الحاسب هو:", options: ["POST", "Paint", "Calculator", "Word"], correctIndex: 0 },
+            { id: "e3q2", type: "mcq", prompt: "من البرامج المدمجة مع نظام التشغيل لتشخيص الأعطال وإدارة النظام:", options: ["Task Manager و msconfig و scandisk", "Chekit", "Norton Utility", "TuneUp Utility"], correctIndex: 0 },
+            { id: "e3q3", type: "mcq", prompt: "أداة مدمجة في ويندوز 10 لمراقبة استهلاك المعالج والذاكرة العشوائية والقرص الصلب هي:", options: ["Performance Monitor", "Device Manager", "Disk Cleanup", "Notepad"], correctIndex: 0 },
+            { id: "e3q4", type: "mcq", prompt: "يشير اختصار BIOS إلى:", options: ["Basic Input Output System", "Binary Internal Operating Software", "Basic Internet Online Service", "Boot Input Output Storage"], correctIndex: 0 },
+            { id: "e3q5", type: "mcq", prompt: "الجزء القابل للتغيير من إعدادات البيوس يُخزن على شريحة:", options: ["CMOS", "ROM", "GPU", "PSU"], correctIndex: 0 },
+            { id: "e3q6", type: "mcq", prompt: "تم تطوير نظام UEFI بالاعتماد على تقنية من شركة:", options: ["Intel", "Apple", "Sony", "Samsung"], correctIndex: 0 },
+            { id: "e3q7", type: "mcq", prompt: "يتعامل نظام UEFI الحديث مع أقراص صلبة تصل سعتها إلى:", options: ["8 زيتا بايت بتقسيم 128 قرصاً", "2.2 تيرا بايت فقط", "500 جيجا بايت فقط", "4 أقراص كحد أقصى"], correctIndex: 0 },
+            { id: "e3q8", type: "mcq", prompt: "لمعرفة ما إذا كان الحاسب يعمل بوضع Legacy أو UEFI نكتب في موجه الأوامر:", options: ["msinfo32", "format c:", "ipconfig", "calc"], correctIndex: 0 },
+            { id: "e3q9", type: "mcq", prompt: "للدخول إلى شاشة إعدادات BIOS عند بدء تشغيل الجهاز نضغط على مفتاح:", options: ["Delete أو F2", "Space", "Shift", "Tab"], correctIndex: 0 },
+            { id: "e3q10", type: "mcq", prompt: "ظهور رسالة الخطأ (CMOS battery failed) يدل على:", options: ["أن بطارية اللوحة الأم فارغة أو تالفة", "عطل في كارت الصوت", "امتلاء القرص الصلب", "تلف الشاشة"], correctIndex: 0 },
+            { id: "e3q11", type: "tf", prompt: "سماع صفارة قصيرة واحدة (Beep) عند تشغيل الجهاز مؤشر على سلامة شريحة الـ BIOS.", correctBoolean: true },
+            { id: "e3q12", type: "tf", prompt: "يستخدم نظام UEFI تقنية GPT وهو أسرع في الإقلاع وأكثر أماناً من البيوس التقليدي.", correctBoolean: true },
+            { id: "e3q13", type: "tf", prompt: "ظهور رسالة (Memory Test Fail) يعني وجود خطأ في شرائح الذاكرة العشوائية RAM.", correctBoolean: true },
+            { id: "e3q14", type: "tf", prompt: "خيار Disable - Off في شاشة البيوس يُستخدم لتفعيل وتشغيل الميزة.", correctBoolean: false },
+            { id: "e3q15", type: "tf", prompt: "برامج Chekit و Norton Utility من برامج الصيانة المتخصصة التي تباع تجارياً.", correctBoolean: true },
+            { id: "e3q16", type: "tf", prompt: "رسالة (Hard Disk install Failure) تعني فشل الجهاز في التعرف على القرص الصلب.", correctBoolean: true },
+            {
+              id: "e3q17",
+              type: "matching",
+              prompt: "صل رسالة الخطأ في العمود (أ) بمعناها في العمود (ب) بكتابة الرقم:",
+              leftItems: ["CMOS battery failed", "Memory Test Fail", "BIOS ROM checksum error"],
+              rightItems: ["وجود خطأ في شريحة البيوس", "البطارية فارغة أو بها تلف", "وجود خطأ في شرائح الذاكرة RAM"],
+              correctNumbers: [2, 3, 1]
+            },
+            {
+              id: "e3q18",
+              type: "matching",
+              prompt: "صل مصطلح البيوس في العمود (أ) بوظيفته في العمود (ب):",
+              leftItems: ["Enable - On", "Disable - Off", "IRQ"],
+              rightItems: ["طلب مقاطعة", "تفعيل أو تشغيل الإعداد", "تعطيل أو إطفاء الإعداد"],
+              correctNumbers: [2, 3, 1]
+            },
+            { id: "e3q19", type: "mcq", prompt: "ظهور رسالة (Primary Master Hard Disk Fail) تعني وجود خطأ في القرص الصلب المتصل على:", options: ["القناة الأساسية الأولى", "القناة التابعة الثانية", "منفذ USB", "كارت الشاشة"], correctIndex: 0 },
+            { id: "e3q20", type: "mcq", prompt: "يُخزن الجزء الثابت من برنامج BIOS الذي لا يمكن تغييره في ذاكرة:", options: ["ROM", "RAM", "Cache", "CMOS"], correctIndex: 0 }
+          ]
+        },
+        {
+          id: "comp2-exam-4",
+          dept: "computers",
+          grade: 2,
+          title: "الامتحان (4): تشخيص أعطال كارت الشاشة وكارت الصوت",
+          description: "يتناول مكونات ومنافذ كارت الشاشة وكارت الصوت وأعطالهما وطرق الإصلاح.",
+          durationMinutes: 40,
+          questions: [
+            { id: "e4q1", type: "mcq", prompt: "وحدة المعالجة الرسومية الموجودة على كارت الشاشة يُرمز لها بالاختصار:", options: ["GPU", "CPU", "PSU", "RAM"], correctIndex: 0 },
+            { id: "e4q2", type: "mcq", prompt: "من منافذ التوصيل الرقمية الموجودة في كارت الشاشة الحديث:", options: ["HDMI و DVI", "PS/2", "RJ-45", "LPT1"], correctIndex: 0 },
+            { id: "e4q3", type: "mcq", prompt: "عند ظهور صورة معتمة سوداء مع إضاءة الشاشة يكون السبب:", options: ["عدم تثبيت كارت الشاشة بشكل كامل أو تلفه", "تلف الماوس", "امتلاء القرص الصلب", "عطل كارت الصوت"], correctIndex: 0 },
+            { id: "e4q4", type: "mcq", prompt: "عدم القدرة على ضبط الألوان أو درجة الوضوح على الشاشة سببه:", options: ["عطل في كارت الشاشة أو الشاشة", "عطل في لوحة المفاتيح", "تلف بطارية CMOS", "عطل كارت الشبكة"], correctIndex: 0 },
+            { id: "e4q5", type: "mcq", prompt: "الكارت المسئول عن إصدار ومعالجة الأصوات من الحاسب هو:", options: ["كارت الصوت", "كارت الشاشة", "كارت الفاكس", "كارت التيستر"], correctIndex: 0 },
+            { id: "e4q6", type: "mcq", prompt: "سماع صفارة طويلة متبوعة بصفارتين قصيرتين عند التشغيل يدل غالباً على:", options: ["عطل في كارت الشاشة / الصوت ويستلزم فحصه أو استبداله", "سلامة النظام", "انتهاء شحن الماوس", "اكتمال التحديث"], correctIndex: 0 },
+            { id: "e4q7", type: "mcq", prompt: "عند عدم وجود صوت ظاهر من الحاسب رغم سلامة السماعات يكون الإجراء الأول:", options: ["إعادة تعريف كارت الصوت والتأكد من تركيبه ثم إعادة التشغيل", "تغيير الشاشة", "تنظيف المروحة فقط", "تغيير القرص الصلب"], correctIndex: 0 },
+            { id: "e4q8", type: "mcq", prompt: "المنفذ المخصص لتوصيل الميكروفون في كارت الصوت يُسمى:", options: ["Microphone In jack", "Line Out 1 jack", "Digital I/O jack", "HDMI"], correctIndex: 0 },
+            { id: "e4q9", type: "mcq", prompt: "المنفذ المخصص لإخراج الصوت إلى السماعات الرئيسية في كارت الصوت يُسمى:", options: ["Line Out 1 jack", "Microphone In jack", "Line In jack", "DVI"], correctIndex: 0 },
+            { id: "e4q10", type: "mcq", prompt: "عند حدوث تعارض بين الكروت المثبتة على اللوحة الأم يكون الإجراء:", options: ["استبدال الكارت المتعارض أو تغيير شق التوسعة", "زيادة سطوع الشاشة", "فصل كابل الباور نهائياً", "حذف الويندوز"], correctIndex: 0 },
+            { id: "e4q11", type: "tf", prompt: "يحتوي كارت الشاشة على معالج رسومي (GPU) ومشتت حراري لتبريده.", correctBoolean: true },
+            { id: "e4q12", type: "tf", prompt: "منفذ Line In jack في كارت الصوت يُستخدم لإدخال الصوت من مصدر خارجي.", correctBoolean: true },
+            { id: "e4q13", type: "tf", prompt: "كارت الصوت هو المسئول عن عرض الصور والرسومات ثلاثية الأبعاد على الشاشة.", correctBoolean: false },
+            { id: "e4q14", type: "tf", prompt: "خطأ في تعريف كارت الصوت قد يؤدي إلى عدم خروج صوت من الحاسب.", correctBoolean: true },
+            { id: "e4q15", type: "tf", prompt: "منفذ HDMI ينقل الصوت والصورة معاً بجودة رقمية عالية.", correctBoolean: true },
+            {
+              id: "e4q16",
+              type: "diagram",
+              prompt: "اكتب البيانات المشار إليها بالأرقام (1، 2، 3) على مخطط كارت الشاشة:",
+              imageSrc: buildDiagramSvg("gpu"),
+              labels: [
+                { num: "1", answer: "GPU" },
+                { num: "2", answer: "HDMI" },
+                { num: "3", answer: "DVI" }
+              ]
+            },
+            {
+              id: "e4q17",
+              type: "diagram",
+              prompt: "اكتب أسماء منافذ كارت الصوت المشار إليها بالأرقام (1 إلى 4):",
+              imageSrc: buildDiagramSvg("sound"),
+              labels: [
+                { num: "1", answer: "Digital" },
+                { num: "2", answer: "Line In" },
+                { num: "3", answer: "Microphone" },
+                { num: "4", answer: "Line Out" }
+              ]
+            },
+            {
+              id: "e4q18",
+              type: "matching",
+              prompt: "صل المنفذ في العمود (أ) بوظيفته في العمود (ب) بكتابة الرقم:",
+              leftItems: ["Microphone In jack", "Line Out 1 jack", "Digital I/O jack"],
+              rightItems: ["مخرج صوت رقمي", "توصيل الميكروفون", "توصيل السماعات لإخراج الصوت"],
+              correctNumbers: [2, 3, 1]
+            },
+            {
+              id: "e4q19",
+              type: "matching",
+              prompt: "صل العطل في العمود (أ) بالإجراء المناسب له في العمود (ب):",
+              leftItems: ["لا يوجد صوت ظاهر بسبب التعريف", "ظهور صورة معتمة سوداء مع إضاءة الشاشة", "تعارض الكروت"],
+              rightItems: ["استبدال الكارت المتعارض", "إعادة تعريف الكارت ثم إعادة التشغيل", "تثبيت أو استبدال كارت الشاشة"],
+              correctNumbers: [2, 3, 1]
+            },
+            { id: "e4q20", type: "mcq", prompt: "أي من المنافذ التالية يوجد في كارت الشاشة؟", options: ["DVI", "Line In", "RJ-11", "PS/2"], correctIndex: 0 }
+          ]
+        },
+        {
+          id: "comp2-exam-5",
+          dept: "computers",
+          grade: 2,
+          title: "الامتحان (5): القرص الصلب (Hard Disk) ومراجعة شاملة",
+          description: "يغطي أنواع واجهات القرص الصلب IDE و SATA وأعطاله الميكانيكية والبرمجية ومراجعة المنهج.",
+          durationMinutes: 40,
+          questions: [
+            { id: "e5q1", type: "mcq", prompt: "الجزء المسئول عن تخزين البيانات لفترة طويلة في الحاسب حتى بعد فصل الكهرباء هو:", options: ["القرص الصلب (Hard Disk)", "الذاكرة العشوائية (RAM)", "المعالج (CPU)", "كارت الصوت"], correctIndex: 0 },
+            { id: "e5q2", type: "mcq", prompt: "من أنواع واجهات توصيل القرص الصلب باللوحة الأم:", options: ["IDE و SATA", "HDMI و VGA", "USB و PS/2", "AGP و PCI"], correctIndex: 0 },
+            { id: "e5q3", type: "mcq", prompt: "تنقسم أعطال القرص الصلب (Hard Disk) إلى نوعين هما:", options: ["أعطال برامج وأعطال أجهزة (ميكانيكية)", "أعطال شاشة وماوس", "أعطال صوت وصورة", "أعطال بطارية وشاحن"], correctIndex: 0 },
+            { id: "e5q4", type: "mcq", prompt: "عند عدم تثبيت كابل البيانات أو الطاقة جيداً في القرص الصلب يكون الإجراء:", options: ["إعادة تثبيت أو تغيير كابل البيانات والتأكد من الطاقة", "تغيير الشاشة", "إزالة الذاكرة RAM", "تغيير كارت الصوت"], correctIndex: 0 },
+            { id: "e5q5", type: "mcq", prompt: "ظهور رسالة على الشاشة السوداء بعد التشغيل مباشرة تعلن عن عدم وجود نظام التشغيل قد يكون سببه:", options: ["تعرض الجهاز لصدمة قوية أثناء عمله أو تلف لوحة القرص الصلب", "نظافة مروحة المعالج", "توصيل السماعات", "تغيير خلفية سطح المكتب"], correctIndex: 0 },
+            { id: "e5q6", type: "mcq", prompt: "انخفاض أداء القرص الصلب وانخفاض سرعة نقل البيانات ينتج أحياناً عن:", options: ["كثرة عملية الفورمات بشكل متكرر", "تنظيف الكيسة بالبلاور", "استخدام سوار المعصم", "تشغيل أداة Performance Monitor"], correctIndex: 0 },
+            { id: "e5q7", type: "mcq", prompt: "للحفاظ على العمر الافتراضي للقرص الصلب يجب:", options: ["تقليل عمل الفورمات المتكرر وتجنب الصدمات أثناء التشغيل", "عمل فورمات يومياً", "فصل الكهرباء فجأة باستمرار", "تحريك الجهاز بعنف أثناء العمل"], correctIndex: 0 },
+            { id: "e5q8", type: "mcq", prompt: "على عكس القرص الصلب، تفقد الذاكرة العشوائية (RAM) بياناتها بمجرد:", options: ["انقطاع التيار الكهربي أو إغلاق الجهاز", "فتح مستعرض الإنترنت", "توصيل الطابعة", "تحريك الماوس"], correctIndex: 0 },
+            { id: "e5q9", type: "mcq", prompt: "الأعطال البرمجية للقرص الصلب يمكن إصلاحها من خلال:", options: ["برامج الصيانة المتخصصة وأدوات فحص القرص", "استخدام المفك المغناطيسي", "استخدام البلاور", "تغيير مروحة الباور سبلاي"], correctIndex: 0 },
+            { id: "e5q10", type: "mcq", prompt: "يُستخدم كابل البيانات من نوع SATA لتوصيل:", options: ["القرص الصلب باللوحة الأم لنقل البيانات بسرعة عالية", "الشاشة بالكهرباء", "الماوس بالكيسة", "السماعات بكارت الصوت"], correctIndex: 0 },
+            { id: "e5q11", type: "tf", prompt: "يُخزن القرص الصلب البيانات لفترة طويلة على عكس ذاكرة الحاسب المؤقتة RAM.", correctBoolean: true },
+            { id: "e5q12", type: "tf", prompt: "سقوط الجهاز أو تعرضه لصدمة قوية أثناء عمل القرص الصلب قد يتلف القرص أو يفقد نظام التشغيل.", correctBoolean: true },
+            { id: "e5q13", type: "tf", prompt: "كثرة عمل الفورمات للقرص الصلب تزيد من سرعته وتحسن أداءه.", correctBoolean: false },
+            { id: "e5q14", type: "tf", prompt: "كابل IDE وكابل SATA من كابلات توصيل القرص الصلب باللوحة الأم.", correctBoolean: true },
+            { id: "e5q15", type: "tf", prompt: "يجب فصل التيار الكهربي نهائياً عن الحاسب قبل فك أو تركيب كابلات القرص الصلب.", correctBoolean: true },
+            {
+              id: "e5q16",
+              type: "diagram",
+              prompt: "اكتب أسماء منافذ القرص الصلب من نوع IDE المشار إليها بالأرقام (1، 2، 3):",
+              imageSrc: buildDiagramSvg("hdd"),
+              labels: [
+                { num: "1", answer: "البيانات" },
+                { num: "2", answer: "الجمبر" },
+                { num: "3", answer: "الطاقة" }
+              ]
+            },
+            {
+              id: "e5q17",
+              type: "matching",
+              prompt: "صل عطل القرص الصلب في العمود (أ) بسببه في العمود (ب) بكتابة الرقم:",
+              leftItems: ["انخفاض سرعة نقل البيانات", "عدم وجود نظام التشغيل بعد الإقلاع", "عدم قراءة القرص نهائياً"],
+              rightItems: ["عدم تثبيت كابل البيانات أو الطاقة جيداً", "كثرة عملية الفورمات بشكل متكرر", "سقوط الجهاز أو تلف لوحة القرص الصلب"],
+              correctNumbers: [2, 3, 1]
+            },
+            {
+              id: "e5q18",
+              type: "matching",
+              prompt: "صل المكون في العمود (أ) بوظيفته في العمود (ب) بكتابة الرقم:",
+              leftItems: ["Hard Disk", "Mother Board Tester", "Wrist Strap"],
+              rightItems: ["تفريغ الشحنات الاستاتيكية للأرض", "تخزين البيانات لفترة طويلة", "عرض أكواد البايوس لتحديد الأعطال"],
+              correctNumbers: [2, 3, 1]
+            },
+            { id: "e5q19", type: "mcq", prompt: "أداة فحص الأخطاء المنطقية على القرص الصلب والمدمجة في نظام ويندوز هي:", options: ["scandisk", "Paint", "Sound Recorder", "Magnifier"], correctIndex: 0 },
+            { id: "e5q20", type: "mcq", prompt: "عند تلف اللوحة الإلكترونية الموجودة على القرص الصلب يكون الإجراء المناسب:", options: ["استبدال القرص الصلب", "تنظيف الشاشة", "تغيير كابل الصوت", "تغيير الماوس"], correctIndex: 0 }
+          ]
+        }
+      ];
+    }
+
+    function createDefaultStarterExams() {
+      return [
+        ...createSecondYearComputerExams(),
+        {
+          id: "comp1-starter-1",
+          dept: "computers",
+          grade: 1,
+          title: "امتحان أساسيات الحاسب ومكونات النظام (الصف الأول)",
+          description: "اختبار تأسيسي في وحدات الإدخال والإخراج والذاكرة.",
+          durationMinutes: 40,
+          questions: [
+            { id: "c1q1", type: "mcq", prompt: "تُعد لوحة المفاتيح والفأرة من وحدات:", options: ["الإدخال", "الإخراج", "التخزين الثانوي", "الطاقة"], correctIndex: 0 },
+            { id: "c1q2", type: "tf", prompt: "وحدة المعالجة المركزية (CPU) هي عقل الحاسب المسئول عن تنفيذ العمليات.", correctBoolean: true }
+          ]
+        },
+        {
+          id: "comp3-starter-1",
+          dept: "computers",
+          grade: 3,
+          title: "امتحان الشبكات المتقدمة وأمن المعلومات (الصف الثالث)",
+          description: "اختبار في بروتوكولات الشبكات وطبقات OSI.",
+          durationMinutes: 40,
+          questions: [
+            { id: "c3q1", type: "mcq", prompt: "يعمل الموجه (Router) في الطبقة رقم كم من نموذج OSI؟", options: ["الطبقة الثالثة (الشبكة)", "الطبقة الأولى", "الطبقة السابعة", "الطبقة الثانية"], correctIndex: 0 },
+            { id: "c3q2", type: "tf", prompt: "بروتوكول HTTPS يقوم بتشفير البيانات المنقولة عبر الويب.", correctBoolean: true }
+          ]
+        },
+        {
+          id: "elec1-starter-1",
+          dept: "electronics",
+          grade: 1,
+          title: "امتحان أساسيات الكهرباء والمقاومات (الصف الأول إلكترونيات)",
+          description: "اختبار في قانون أوم وألوان المقاومات.",
+          durationMinutes: 40,
+          questions: [
+            { id: "el1q1", type: "mcq", prompt: "وحدة قياس المقاومة الكهربية هي:", options: ["الأوم (Ohm)", "الأمبير", "الفولت", "الواط"], correctIndex: 0 },
+            { id: "el1q2", type: "tf", prompt: "ينص قانون أوم على أن الجهد يساوي حاصل ضرب التيار في المقاومة.", correctBoolean: true }
+          ]
+        },
+        {
+          id: "elec2-starter-1",
+          dept: "electronics",
+          grade: 2,
+          title: "امتحان الدوائر الإلكترونية والترانزستور (الصف الثاني إلكترونيات)",
+          description: "اختبار في أشباه الموصلات والموحدات والترانزستور.",
+          durationMinutes: 40,
+          questions: [
+            { id: "el2q1", type: "mcq", prompt: "يتكون الترانزستور ثنائي القطبية BJT من كم طرف؟", options: ["3 أطراف (باعث، قاعدة، مجمع)", "طرفين فقط", "4 أطراف", "5 أطراف"], correctIndex: 0 },
+            { id: "el2q2", type: "tf", prompt: "يسمح الموحد (الدايود) بمرور التيار في اتجاه واحد فقط في الانحياز الأمامي.", correctBoolean: true }
+          ]
+        },
+        {
+          id: "elec3-starter-1",
+          dept: "electronics",
+          grade: 3,
+          title: "امتحان التحكم الآلي والدوائر المتكاملة (الصف الثالث إلكترونيات)",
+          description: "اختبار في البوابات المنطقية والمتحكمات الدقيقة.",
+          durationMinutes: 40,
+          questions: [
+            { id: "el3q1", type: "mcq", prompt: "البوابة المنطقية التي تعطي خرجاً (1) فقط عندما تكون جميع مداخلها (1) هي:", options: ["AND", "OR", "NOT", "XOR"], correctIndex: 0 },
+            { id: "el3q2", type: "tf", prompt: "تعمل بوابة NOT كعاكس منطقي للإشارة الرقمية.", correctBoolean: true }
+          ]
+        }
+      ];
+    }
+
+    const platformState = {
+      mode: "student",
+      dept: "computers",
+      grade: 2,
+      exams: createDefaultStarterExams(),
+      activeExamId: "comp2-exam-1",
+      examStarted: false,
+      currentQuestionIndex: 0,
+      studentAnswers: {},
+      timerSecondsLeft: 40 * 60,
+      timerInterval: null,
+      gradesLog: [],
+      uploadedDiagramDataUrl: "",
+      pendingDeleteExamId: null
+    };
+
+    function savePlatformState() {
+      try {
+        localStorage.setItem(
+          EXAM_STORAGE_KEY,
+          JSON.stringify({
+            exams: platformState.exams,
+            dept: platformState.dept,
+            grade: platformState.grade,
+            activeExamId: platformState.activeExamId,
+            gradesLog: platformState.gradesLog
+          })
+        );
+      } catch (err) {
+        console.error("savePlatformState error:", err);
+      }
+    }
+
+    function loadPlatformState() {
+      try {
+        const raw = localStorage.getItem(EXAM_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return;
+        if (Array.isArray(parsed.exams) && parsed.exams.length) {
+          platformState.exams = parsed.exams;
+        }
+        if (parsed.dept && DEPT_NAMES[parsed.dept]) platformState.dept = parsed.dept;
+        if (parsed.grade && GRADE_NAMES[Number(parsed.grade)]) platformState.grade = Number(parsed.grade);
+        if (parsed.activeExamId) platformState.activeExamId = parsed.activeExamId;
+        if (Array.isArray(parsed.gradesLog)) platformState.gradesLog = parsed.gradesLog;
+      } catch (err) {
+        console.error("loadPlatformState error:", err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeAnswerText(str) {
+      return String(str ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, variant = "info") {
+      const el = document.getElementById("platformToast");
+      if (!el) return;
+      const styles = {
+        info: "bg-sky-50 border-sky-400 text-sky-950",
+        success: "bg-emerald-50 border-emerald-500 text-emerald-950",
+        warn: "bg-amber-50 border-amber-500 text-amber-950",
+        error: "bg-rose-50 border-rose-500 text-rose-950"
+      };
+      el.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[92%] px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-bold transition-all ${styles[variant] || styles.info}`;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+    }
+
+    function getFilteredExams() {
+      return platformState.exams.filter(
+        (ex) => ex.dept === platformState.dept && Number(ex.grade) === Number(platformState.grade)
+      );
+    }
+
+    function getActiveExam() {
+      const filtered = getFilteredExams();
+      if (!filtered.length) return null;
+      const found = filtered.find((ex) => ex.id === platformState.activeExamId);
+      if (found) return found;
+      platformState.activeExamId = filtered[0].id;
+      return filtered[0];
+    }
+
+    function updateHeaderStats() {
+      const totalExamsEl = document.getElementById("totalExamsCountBadge");
+      const totalResEl = document.getElementById("totalResultsCountBadge");
+      if (totalExamsEl) totalExamsEl.textContent = String(platformState.exams.length);
+      if (totalResEl) totalResEl.textContent = String(platformState.gradesLog.length);
+    }
+
+    function setMode(newMode) {
+      platformState.mode = newMode === "teacher" ? "teacher" : "student";
+      const studentSec = document.getElementById("studentExamSection");
+      const teacherSec = document.getElementById("teacherPanelSection");
+      const modeStudentBtn = document.getElementById("modeStudentBtn");
+      const modeTeacherBtn = document.getElementById("modeTeacherBtn");
+
+      if (platformState.mode === "teacher") {
+        studentSec?.classList.add("hidden");
+        teacherSec?.classList.remove("hidden");
+        if (modeTeacherBtn) modeTeacherBtn.className = "px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer shadow";
+        if (modeStudentBtn) modeStudentBtn.className = "px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-sky-400 text-sky-900 font-extrabold text-xs sm:text-sm transition cursor-pointer";
+        populateTargetExamSelect();
+        renderTeacherManageExamsList();
+        updateBuilderQuestionTypeFields();
+      } else {
+        teacherSec?.classList.add("hidden");
+        studentSec?.classList.remove("hidden");
+        if (modeStudentBtn) modeStudentBtn.className = "px-4 py-2 rounded-xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm transition cursor-pointer shadow";
+        if (modeTeacherBtn) modeTeacherBtn.className = "px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-900 font-extrabold text-xs sm:text-sm transition cursor-pointer";
+      }
+    }
+
+    function renderDeptAndGradeUI() {
+      const label = document.getElementById("activeDeptGradeLabel");
+      if (label) {
+        label.textContent = `${DEPT_NAMES[platformState.dept]} • ${GRADE_NAMES[platformState.grade]}`;
+      }
+
+      document.querySelectorAll(".dept-btn").forEach((btn) => {
+        const active = btn.dataset.dept === platformState.dept;
+        btn.className = active
+          ? "dept-btn w-full py-2.5 px-4 rounded-xl border font-black text-sm transition cursor-pointer bg-sky-100 border-sky-500 text-sky-900 text-right"
+          : "dept-btn w-full py-2.5 px-4 rounded-xl border font-black text-sm transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100 text-right";
+      });
+
+      document.querySelectorAll(".dept-grade-btn").forEach((btn) => {
+        const active =
+          btn.dataset.dept === platformState.dept && Number(btn.dataset.grade) === Number(platformState.grade);
+        btn.className = active
+          ? "dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-emerald-100 border-emerald-500 text-emerald-900"
+          : "dept-grade-btn py-2.5 px-2 rounded-xl border font-extrabold text-xs transition cursor-pointer bg-white border-slate-300 text-slate-700 hover:bg-slate-100";
+      });
+    }
+
+    function renderExamsList() {
+      const filtered = getFilteredExams();
+      const badge = document.getElementById("examsInCurrentFilterBadge");
+      const titleEl = document.getElementById("gradeExamsPickerTitle");
+      const buttonsListEl = document.getElementById("gradeExamsButtonsList");
+
+      if (badge) badge.textContent = `${filtered.length} امتحان`;
+      if (titleEl) {
+        titleEl.textContent = `امتحانات ${GRADE_NAMES[platformState.grade]} — ${DEPT_NAMES[platformState.dept]}`;
+      }
+
+      if (!buttonsListEl) return;
+      if (!filtered.length) {
+        buttonsListEl.innerHTML = `<div class="col-span-full p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 text-center">لا توجد امتحانات مضافة لهذا الصف بعد. يمكنك إضافتها من «وضع المعلم».</div>`;
+        return;
+      }
+
+      const activeExam = getActiveExam();
+      buttonsListEl.innerHTML = filtered
+        .map((ex, idx) => {
+          const isSelected = activeExam && ex.id === activeExam.id;
+          const qCount = Array.isArray(ex.questions) ? ex.questions.length : 0;
+          return `
+            <button
+              type="button"
+              data-pick-exam="${escapeHtml(ex.id)}"
+              class="pick-exam-btn text-right p-3.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
+                isSelected
+                  ? "bg-sky-600 border-sky-700 text-white shadow"
+                  : "bg-white hover:bg-sky-50 border-slate-300 text-slate-900"
+              }"
+            >
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs sm:text-sm font-black truncate">${idx + 1}. ${escapeHtml(ex.title)}</div>
+                <div class="text-[11px] ${isSelected ? "text-sky-100" : "text-slate-500"}">${qCount} سؤال • ${Number(ex.durationMinutes) || 40} دقيقة</div>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${
+                isSelected ? "bg-white text-sky-900" : "bg-sky-100 text-sky-900"
+              }">
+                ${isSelected ? "مختار" : "اختيار"}
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      buttonsListEl.querySelectorAll(".pick-exam-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          platformState.activeExamId = btn.dataset.pickExam;
+          platformState.examStarted = false;
+          platformState.currentQuestionIndex = 0;
+          platformState.studentAnswers = {};
+          savePlatformState();
+          renderExamsList();
+          selectExamAndPrepareTimer(false);
+          renderActiveExamQuestions();
+        });
+      });
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function selectExamAndPrepareTimer(autoStart = false) {
+      clearInterval(platformState.timerInterval);
+      platformState.timerInterval = null;
+
+      const exam = getActiveExam();
+      const timerEl = document.getElementById("examTimerDisplay");
+      const titleEl = document.getElementById("activeExamTitle");
+      const descEl = document.getElementById("activeExamDescription");
+      const tagDeptEl = document.getElementById("activeExamDeptGradeTag");
+      const tagCountEl = document.getElementById("activeExamQuestionsCountTag");
+      const tagDurEl = document.getElementById("activeExamDurationTag");
+      const resultCard = document.getElementById("examResultCard");
+
+      resultCard?.classList.add("hidden");
+
+      if (!exam) {
+        if (titleEl) titleEl.textContent = "لا يوجد امتحان محدد لهذا الصف";
+        if (descEl) descEl.textContent = "اختر صفاً آخر أو أضف امتحاناً جديداً من وضع المعلم.";
+        if (tagDeptEl) tagDeptEl.textContent = `${DEPT_NAMES[platformState.dept]} • ${GRADE_NAMES[platformState.grade]}`;
+        if (tagCountEl) tagCountEl.textContent = "0 سؤال";
+        if (tagDurEl) tagDurEl.textContent = "المدة: 40 دقيقة";
+        if (timerEl) timerEl.textContent = "40:00";
+        return;
+      }
+
+      const durMin = Number(exam.durationMinutes) || 40;
+      platformState.timerSecondsLeft = durMin * 60;
+      if (titleEl) titleEl.textContent = exam.title;
+      if (descEl) descEl.textContent = exam.description || "";
+      if (tagDeptEl) tagDeptEl.textContent = `${DEPT_NAMES[exam.dept]} • ${GRADE_NAMES[exam.grade]}`;
+      if (tagCountEl) tagCountEl.textContent = `${(exam.questions || []).length} سؤال`;
+      if (tagDurEl) tagDurEl.textContent = `المدة: ${durMin} دقيقة`;
+      if (timerEl) timerEl.textContent = formatSeconds(platformState.timerSecondsLeft);
+
+      if (autoStart) {
+        platformState.timerInterval = setInterval(() => {
+          platformState.timerSecondsLeft -= 1;
+          if (timerEl) timerEl.textContent = formatSeconds(platformState.timerSecondsLeft);
+          if (platformState.timerSecondsLeft <= 0) {
+            clearInterval(platformState.timerInterval);
+            platformState.timerInterval = null;
+            showToast("انتهى وقت الامتحان! تم تسليم الإجابات تلقائياً.", "warn");
+            finalizeAndDisplayExamResult();
+          }
+        }, 1000);
+      }
+    }
+
+    function isQuestionAnswered(q) {
+      if (!q) return false;
+      const ans = platformState.studentAnswers[q.id];
+      if (q.type === "mcq") return typeof ans === "number";
+      if (q.type === "tf") return typeof ans === "boolean";
+      if (q.type === "diagram") {
+        if (!ans || typeof ans !== "object") return false;
+        return (q.labels || []).some((lbl) => String(ans[lbl.num] || "").trim().length > 0);
+      }
+      if (q.type === "matching") {
+        if (!ans || typeof ans !== "object") return false;
+        return (q.leftItems || []).some((_, idx) => String(ans[idx] || "").trim().length > 0);
+      }
+      return false;
+    }
+
+    function updateAnsweredProgressAndKeypad() {
+      const exam = getActiveExam();
+      const questions = exam?.questions || [];
+      const total = questions.length;
+      const solvedCount = questions.filter((q) => isQuestionAnswered(q)).length;
+
+      const progText = document.getElementById("answeredProgressText");
+      const solvedBadge = document.getElementById("keypadSolvedBadge");
+      const indicator = document.getElementById("currentQuestionIndicator");
+      const keypadGrid = document.getElementById("questionKeypadGrid");
+
+      if (progText) progText.textContent = `تمت الإجابة على ${solvedCount} من ${total} سؤال`;
+      if (solvedBadge) solvedBadge.textContent = `${solvedCount} محلول`;
+      if (indicator) {
+        indicator.textContent = total ? `السؤال ${platformState.currentQuestionIndex + 1} من ${total}` : "لا توجد أسئلة";
+      }
+
+      if (!keypadGrid) return;
+      keypadGrid.innerHTML = questions
+        .map((q, idx) => {
+          const isCurrent = idx === platformState.currentQuestionIndex;
+          const isSolved = isQuestionAnswered(q);
+          let cls = "bg-white border-slate-300 text-slate-800 hover:bg-slate-100";
+          if (isCurrent) {
+            cls = "bg-sky-600 border-sky-700 text-white ring-2 ring-sky-300";
+          } else if (isSolved) {
+            cls = "bg-emerald-500 border-emerald-600 text-white";
+          }
+          return `
+            <button
+              type="button"
+              data-jump-q="${idx}"
+              class="keypad-q-btn h-10 rounded-xl border font-black text-xs sm:text-sm transition cursor-pointer ltr-num ${cls}"
+            >
+              ${idx + 1}
+            </button>
+          `;
+        })
+        .join("");
+
+      keypadGrid.querySelectorAll(".keypad-q-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          platformState.currentQuestionIndex = Number(btn.dataset.jumpQ) || 0;
+          renderActiveExamQuestions();
+        });
+      });
+    }
+
+    function renderActiveExamQuestions() {
+      const container = document.getElementById("studentQuestionsContainer");
+      if (!container) return;
+
+      const exam = getActiveExam();
+      const questions = exam?.questions || [];
+      if (!exam || !questions.length) {
+        container.innerHTML = `<div class="soft-panel p-6 text-center text-xs sm:text-sm text-slate-500 bg-white">لا توجد أسئلة في هذا الامتحان حالياً.</div>`;
+        updateAnsweredProgressAndKeypad();
+        return;
+      }
+
+      if (platformState.currentQuestionIndex >= questions.length) {
+        platformState.currentQuestionIndex = questions.length - 1;
+      }
+      if (platformState.currentQuestionIndex < 0) {
+        platformState.currentQuestionIndex = 0;
+      }
+
+      const idx = platformState.currentQuestionIndex;
+      const q = questions[idx];
+      const qNum = idx + 1;
+      const isFirst = idx === 0;
+      const isLast = idx === questions.length - 1;
+
+      let bodyHtml = "";
+
+      if (q.type === "mcq") {
+        const saved = platformState.studentAnswers[q.id];
+        const optsHtml = (q.options || [])
+          .map((opt, optIdx) => {
+            const checked = saved === optIdx;
+            return `
+              <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                checked ? "bg-sky-50 border-sky-500 text-sky-950 font-extrabold" : "bg-white hover:bg-slate-50 border-slate-300 text-slate-800"
+              }">
+                <input type="radio" name="q_${escapeHtml(q.id)}" value="${optIdx}" ${checked ? "checked" : ""} data-qid="${escapeHtml(q.id)}" class="mcq-radio-input w-4 h-4 accent-sky-600 cursor-pointer" />
+                <span class="text-xs sm:text-sm">${optIdx + 1}. ${escapeHtml(opt)}</span>
+              </label>
+            `;
+          })
+          .join("");
+
+        bodyHtml = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-sky-800">سؤال (${qNum}) • اختيار من متعدد</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">درجة واحدة</span>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${escapeHtml(q.prompt)}</p>
+          <div class="space-y-2">${optsHtml}</div>
+        `;
+      } else if (q.type === "tf") {
+        const saved = platformState.studentAnswers[q.id];
+        bodyHtml = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-emerald-800">سؤال (${qNum}) • صح أم خطأ</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">درجة واحدة</span>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${escapeHtml(q.prompt)}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center justify-center gap-2 p-3.5 rounded-xl border cursor-pointer transition ${
+              saved === true ? "bg-emerald-50 border-emerald-500 text-emerald-950 font-black" : "bg-white hover:bg-slate-50 border-slate-300 text-slate-800 font-bold"
+            }">
+              <input type="radio" name="q_${escapeHtml(q.id)}" value="true" ${saved === true ? "checked" : ""} data-qid="${escapeHtml(q.id)}" class="tf-radio-input w-4 h-4 accent-emerald-600 cursor-pointer" />
+              <span class="text-xs sm:text-sm">✓ صح</span>
+            </label>
+            <label class="flex items-center justify-center gap-2 p-3.5 rounded-xl border cursor-pointer transition ${
+              saved === false ? "bg-rose-50 border-rose-500 text-rose-950 font-black" : "bg-white hover:bg-slate-50 border-slate-300 text-slate-800 font-bold"
+            }">
+              <input type="radio" name="q_${escapeHtml(q.id)}" value="false" ${saved === false ? "checked" : ""} data-qid="${escapeHtml(q.id)}" class="tf-radio-input w-4 h-4 accent-rose-600 cursor-pointer" />
+              <span class="text-xs sm:text-sm">✕ خطأ</span>
+            </label>
+          </div>
+        `;
+      } else if (q.type === "diagram") {
+        const savedObj = platformState.studentAnswers[q.id] || {};
+        const inputsHtml = (q.labels || [])
+          .map(
+            (lbl) => `
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-100 border border-amber-400 text-amber-950 font-black text-xs flex items-center justify-center shrink-0 ltr-num">${escapeHtml(lbl.num)}</span>
+              <input
+                type="text"
+                value="${escapeHtml(savedObj[lbl.num] || "")}"
+                placeholder="اكتب بيان الرقم (${escapeHtml(lbl.num)})..."
+                data-qid="${escapeHtml(q.id)}"
+                data-lnum="${escapeHtml(lbl.num)}"
+                class="diagram-label-input flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 focus:border-amber-500 focus:outline-none text-xs sm:text-sm text-slate-900"
+              />
+            </div>
+          `
+          )
+          .join("");
+
+        bodyHtml = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-800">سؤال (${qNum}) • رسمة وكتابة البيانات</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">درجة واحدة</span>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${escapeHtml(q.prompt)}</p>
+          <div class="flex justify-center p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <img src="${escapeHtml(q.imageSrc)}" alt="رسم توضيحي" class="max-h-56 w-auto rounded-lg" />
+          </div>
+          <div class="space-y-2">${inputsHtml}</div>
+        `;
+      } else if (q.type === "matching") {
+        const matchSaved = platformState.studentAnswers[q.id] || {};
+        const leftArr = q.leftItems || [];
+        const rightArr = q.rightItems || [];
+
+        const rightColumnHtml = rightArr
+          .map(
+            (rItem, rIdx) => `
+            <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs sm:text-sm font-bold text-purple-950">
+              <span class="inline-block w-6 h-6 text-center leading-6 rounded-md bg-purple-600 text-white font-black text-xs ml-1.5 ltr-num">${rIdx + 1}</span>
+              ${escapeHtml(rItem)}
+            </div>
+          `
+          )
+          .join("");
+
+        const leftRowsHtml = leftArr
+          .map(
+            (lItem, lIdx) => `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-300">
+              <span class="text-xs sm:text-sm font-bold text-slate-900">${lIdx + 1}. ${escapeHtml(lItem)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs text-purple-800 font-bold">رقم المقابل في (ب):</span>
+                <input type="number" min="1" max="${Math.max(1, rightArr.length)}" value="${escapeHtml(matchSaved[lIdx] || "")}" placeholder="رقم" data-qid="${escapeHtml(q.id)}" data-lidx="${lIdx}" class="matching-ans-input w-20 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-purple-400 focus:border-purple-600 focus:outline-none text-xs sm:text-sm font-black text-center text-slate-900 ltr-num" />
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        bodyHtml = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-purple-800">سؤال (${qNum}) • توصيل بالأرقام</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">درجة واحدة</span>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">${escapeHtml(q.prompt)}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="text-xs font-black text-slate-800">العمود (أ):</div>
+              ${leftRowsHtml}
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-black text-purple-900">العمود (ب) المرقم:</div>
+              <div class="space-y-2">${rightColumnHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const footerNavHtml = `
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            id="cardPrevBtn"
+            ${isFirst ? "disabled" : ""}
+            class="px-4 py-2.5 rounded-xl border font-extrabold text-xs sm:text-sm transition ${
+              isFirst
+                ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
+                : "bg-white hover:bg-slate-100 border-slate-300 text-slate-800 cursor-pointer"
+            }"
+          >
+            ← السابق
+          </button>
+
+          ${
+            isLast
+              ? `<button
+                  type="button"
+                  id="cardSubmitExamBtn"
+                  class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-emerald-600 to-sky-600 hover:from-emerald-500 hover:to-sky-500 text-white font-black text-xs sm:text-sm shadow cursor-pointer transition"
+                >
+                  ✓ تسليم الامتحان وتصحيح النتيجة
+                </button>`
+              : `<button
+                  type="button"
+                  id="cardNextBtn"
+                  class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm cursor-pointer transition"
+                >
+                  التالي →
+                </button>`
+          }
+        </div>
+      `;
+
+      container.innerHTML = `<div class="soft-panel p-4 sm:p-5 space-y-4 bg-white">${bodyHtml}${footerNavHtml}</div>`;
+
+      container.querySelectorAll(".mcq-radio-input").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          platformState.studentAnswers[inp.dataset.qid] = Number(inp.value);
+          renderActiveExamQuestions();
+        });
+      });
+
+      container.querySelectorAll(".tf-radio-input").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          platformState.studentAnswers[inp.dataset.qid] = inp.value === "true";
+          renderActiveExamQuestions();
+        });
+      });
+
+      container.querySelectorAll(".diagram-label-input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const qid = inp.dataset.qid;
+          const lnum = inp.dataset.lnum;
+          if (!platformState.studentAnswers[qid] || typeof platformState.studentAnswers[qid] !== "object") {
+            platformState.studentAnswers[qid] = {};
+          }
+          platformState.studentAnswers[qid][lnum] = inp.value;
+          updateAnsweredProgressAndKeypad();
+        });
+      });
+
+      container.querySelectorAll(".matching-ans-input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const qid = inp.dataset.qid;
+          const lidx = inp.dataset.lidx;
+          if (!platformState.studentAnswers[qid] || typeof platformState.studentAnswers[qid] !== "object") {
+            platformState.studentAnswers[qid] = {};
+          }
+          platformState.studentAnswers[qid][lidx] = inp.value;
+          updateAnsweredProgressAndKeypad();
+        });
+      });
+
+      document.getElementById("cardPrevBtn")?.addEventListener("click", () => {
+        if (platformState.currentQuestionIndex > 0) {
+          platformState.currentQuestionIndex -= 1;
+          renderActiveExamQuestions();
+        }
+      });
+
+      document.getElementById("cardNextBtn")?.addEventListener("click", () => {
+        if (platformState.currentQuestionIndex < questions.length - 1) {
+          platformState.currentQuestionIndex += 1;
+          renderActiveExamQuestions();
+        }
+      });
+
+      document.getElementById("cardSubmitExamBtn")?.addEventListener("click", () => {
+        openSubmissionConfirmModal();
+      });
+
+      updateAnsweredProgressAndKeypad();
+    }
+
+    function openSubmissionConfirmModal() {
+      const exam = getActiveExam();
+      if (!exam) return;
+      const questions = exam.questions || [];
+      const answeredCount = questions.filter((q) => isQuestionAnswered(q)).length;
+      const detailsEl = document.getElementById("submissionConfirmDetails");
+      if (detailsEl) {
+        detailsEl.textContent = `أجبت على ${answeredCount} من ${questions.length} سؤال. هل تريد تأكيد تسليم الامتحان وعرض النتيجة والإجابات الصحيحة؟`;
+      }
+      document.getElementById("submissionConfirmModal")?.classList.remove("hidden");
+    }
+
+    function evaluateSingleQuestion(q) {
+      const ans = platformState.studentAnswers[q.id];
+      if (q.type === "mcq") {
+        const correct = Number(ans) === Number(q.correctIndex);
+        return {
+          isCorrect: correct,
+          studentDisplay: typeof ans === "number" ? (q.options?.[ans] || "غير مجاب") : "لم تتم الإجابة",
+          correctDisplay: q.options?.[q.correctIndex] || ""
+        };
+      }
+      if (q.type === "tf") {
+        const correct = typeof ans === "boolean" && ans === Boolean(q.correctBoolean);
+        return {
+          isCorrect: correct,
+          studentDisplay: typeof ans === "boolean" ? (ans ? "صح" : "خطأ") : "لم تتم الإجابة",
+          correctDisplay: q.correctBoolean ? "صح" : "خطأ"
+        };
+      }
+      if (q.type === "diagram") {
+        const labels = q.labels || [];
+        const userObj = ans && typeof ans === "object" ? ans : {};
+        let matched = 0;
+        const userParts = [];
+        const correctParts = [];
+        labels.forEach((lbl) => {
+          const uVal = String(userObj[lbl.num] || "").trim();
+          const cVal = String(lbl.answer || "").trim();
+          userParts.push(`(${lbl.num}: ${uVal || "فارغ"})`);
+          correctParts.push(`(${lbl.num}: ${cVal})`);
+          if (uVal && normalizeAnswerText(uVal).includes(normalizeAnswerText(cVal))) {
+            matched += 1;
+          }
+        });
+        return {
+          isCorrect: labels.length > 0 && matched === labels.length,
+          studentDisplay: userParts.join(" ، "),
+          correctDisplay: correctParts.join(" ، ")
+        };
+      }
+      if (q.type === "matching") {
+        const leftItems = q.leftItems || [];
+        const rightItems = q.rightItems || [];
+        const correctNums = q.correctNumbers || [];
+        const userObj = ans && typeof ans === "object" ? ans : {};
+        let matched = 0;
+        const userParts = [];
+        const correctParts = [];
+        leftItems.forEach((lText, i) => {
+          const uNum = Number(userObj[i]);
+          const cNum = Number(correctNums[i]);
+          userParts.push(`${lText} ← ${uNum || "؟"}`);
+          correctParts.push(`${lText} ← (${cNum}: ${rightItems[cNum - 1] || ""})`);
+          if (uNum === cNum) matched += 1;
+        });
+        return {
+          isCorrect: leftItems.length > 0 && matched === leftItems.length,
+          studentDisplay: userParts.join(" | "),
+          correctDisplay: correctParts.join(" | ")
+        };
+      }
+      return { isCorrect: false, studentDisplay: "-", correctDisplay: "-" };
+    }
+
+    function finalizeAndDisplayExamResult() {
+      clearInterval(platformState.timerInterval);
+      platformState.timerInterval = null;
+
+      const exam = getActiveExam();
+      if (!exam) return;
+      const questions = exam.questions || [];
+
+      const nameInput = document.getElementById("studentNameInput");
+      const classInput = document.getElementById("studentClassInput");
+      const seatInput = document.getElementById("studentSeatInput");
+
+      const studentName = String(nameInput?.value || "").trim() || "طالب غير مسمى";
+      const studentClass = String(classInput?.value || "").trim() || GRADE_NAMES[exam.grade];
+      const studentSeat = String(seatInput?.value || "").trim() || "-";
+
+      let score = 0;
+      const reviewItemsHtml = questions
+        .map((q, idx) => {
+          const res = evaluateSingleQuestion(q);
+          if (res.isCorrect) score += 1;
+          return `
+            <div class="p-3 rounded-xl border ${res.isCorrect ? "bg-white border-emerald-300" : "bg-rose-50/70 border-rose-300"} text-xs space-y-1">
+              <div class="flex items-center justify-between gap-2 font-black">
+                <span class="text-slate-900">${idx + 1}. ${escapeHtml(q.prompt)}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-md ${res.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+                  ${res.isCorrect ? "صحيح (1/1)" : "خطأ (0/1)"}
+                </span>
+              </div>
+              <div class="text-slate-600">إجابتك: <span class="font-bold text-slate-900">${escapeHtml(res.studentDisplay)}</span></div>
+              <div class="text-emerald-800">الإجابة الصحيحة: <span class="font-extrabold">${escapeHtml(res.correctDisplay)}</span></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const total = questions.length;
+      const pct = total ? Math.round((score / total) * 100) : 0;
+
+      const scoreBadge = document.getElementById("examScoreBadge");
+      const resName = document.getElementById("resultStudentName");
+      const resClass = document.getElementById("resultStudentClass");
+      const resScore = document.getElementById("resultStudentScore");
+      const summaryText = document.getElementById("examResultSummaryText");
+      const reviewList = document.getElementById("examAnswersReviewList");
+      const resultCard = document.getElementById("examResultCard");
+
+      if (scoreBadge) scoreBadge.textContent = `${score} / ${total} (${pct}%)`;
+      if (resName) resName.textContent = studentName;
+      if (resClass) resClass.textContent = `${studentClass} (جلوس: ${studentSeat})`;
+      if (resScore) resScore.textContent = `${score} من ${total} (${pct}%)`;
+      if (summaryText) {
+        summaryText.textContent = `تم اعتماد نتيجة الطالب «${studentName}» في «${exam.title}» بدرجة ${score} من ${total} بنسبة نجاح ${pct}%.`;
+      }
+      if (reviewList) reviewList.innerHTML = reviewItemsHtml;
+      resultCard?.classList.remove("hidden");
+
+      platformState.gradesLog.unshift({
+        studentName,
+        studentClass,
+        studentSeat,
+        deptName: DEPT_NAMES[exam.dept],
+        gradeName: GRADE_NAMES[exam.grade],
+        examTitle: exam.title,
+        score,
+        total,
+        pct,
+        date: new Date().toLocaleString("ar-EG")
+      });
+      savePlatformState();
+      updateHeaderStats();
+      renderGradesTable();
+      resultCard?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderGradesTable() {
+      const container = document.getElementById("gradesTableContainer");
+      if (!container) return;
+      if (!platformState.gradesLog.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-500">لا توجد درجات مسجلة بعد.</div>`;
+        return;
+      }
+
+      const rows = platformState.gradesLog
+        .map(
+          (g, i) => `
+          <tr class="border-b border-slate-200 hover:bg-slate-50">
+            <td class="p-2.5 font-bold">${i + 1}</td>
+            <td class="p-2.5 font-extrabold text-slate-900">${escapeHtml(g.studentName)}</td>
+            <td class="p-2.5">${escapeHtml(g.studentClass)}</td>
+            <td class="p-2.5">${escapeHtml(g.deptName)} • ${escapeHtml(g.gradeName)}</td>
+            <td class="p-2.5">${escapeHtml(g.examTitle)}</td>
+            <td class="p-2.5 font-black text-emerald-700 ltr-num">${g.score} / ${g.total} (${g.pct}%)</td>
+            <td class="p-2.5 text-[11px] text-slate-500">${escapeHtml(g.date)}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      container.innerHTML = `
+        <table class="w-full text-right text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-300 text-slate-800">
+              <th class="p-2.5">#</th>
+              <th class="p-2.5">اسم الطالب</th>
+              <th class="p-2.5">الفصل</th>
+              <th class="p-2.5">القسم والصف</th>
+              <th class="p-2.5">الامتحان</th>
+              <th class="p-2.5">الدرجة</th>
+              <th class="p-2.5">التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function populateTargetExamSelect() {
+      const sel = document.getElementById("targetExamSelect");
+      if (!sel) return;
+      sel.innerHTML = platformState.exams
+        .map(
+          (ex) =>
+            `<option value="${escapeHtml(ex.id)}">${escapeHtml(ex.title)} (${DEPT_NAMES[ex.dept]} - ${GRADE_NAMES[ex.grade]})</option>`
+        )
+        .join("");
+    }
+
+    function renderTeacherManageExamsList() {
+      const listEl = document.getElementById("teacherManageExamsList");
+      if (!listEl) return;
+      if (!platformState.exams.length) {
+        listEl.innerHTML = `<div class="col-span-full p-4 text-center text-xs text-slate-500">لا توجد امتحانات حالياً.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = platformState.exams
+        .map(
+          (ex) => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-slate-900 truncate">${escapeHtml(ex.title)}</div>
+              <div class="text-[11px] text-slate-600">${DEPT_NAMES[ex.dept]} • ${GRADE_NAMES[ex.grade]} • ${(ex.questions || []).length} سؤال</div>
+            </div>
+            <button type="button" data-del-exam="${escapeHtml(ex.id)}" class="delete-exam-btn shrink-0 px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-xs cursor-pointer">
+              🗑️ مسح
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      listEl.querySelectorAll(".delete-exam-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          platformState.pendingDeleteExamId = btn.dataset.delExam;
+          const target = platformState.exams.find((e) => e.id === platformState.pendingDeleteExamId);
+          const txt = document.getElementById("deleteExamConfirmText");
+          if (txt && target) {
+            txt.textContent = `هل أنت متأكد من مسح الامتحان «${target.title}» نهائياً؟`;
+          }
+          document.getElementById("deleteExamConfirmModal")?.classList.remove("hidden");
+        });
+      });
+    }
+
+    function updateBuilderQuestionTypeFields() {
+      const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+      document.getElementById("builderMcqFields")?.classList.toggle("hidden", qType !== "mcq");
+      document.getElementById("builderTfFields")?.classList.toggle("hidden", qType !== "tf");
+      document.getElementById("builderDiagramFields")?.classList.toggle("hidden", qType !== "diagram");
+      document.getElementById("builderMatchingFields")?.classList.toggle("hidden", qType !== "matching");
+
+      if (qType === "diagram") {
+        const rows = document.getElementById("diagramLabelsRows");
+        if (rows && !rows.children.length) {
+          addDiagramLabelBuilderRow("1", "");
+          addDiagramLabelBuilderRow("2", "");
+          addDiagramLabelBuilderRow("3", "");
+        }
+        updateDiagramBuilderPreview();
+      } else if (qType === "matching") {
+        const rows = document.getElementById("matchingPairsRows");
+        if (rows && !rows.children.length) {
+          addMatchingPairBuilderRow("", "");
+          addMatchingPairBuilderRow("", "");
+        }
+      }
+    }
+
+    function addDiagramLabelBuilderRow(numVal = "", ansVal = "") {
+      const container = document.getElementById("diagramLabelsRows");
+      if (!container) return;
+      const nextNum = numVal || String(container.children.length + 1);
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-2 diagram-builder-row";
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(nextNum)}" placeholder="رقم" class="diag-num-inp w-14 px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-black text-center ltr-num" />
+        <input type="text" value="${escapeHtml(ansVal)}" placeholder="البيان الصحيح للرقم..." class="diag-ans-inp flex-1 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+        <button type="button" class="remove-row-btn px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">✕</button>
+      `;
+      row.querySelector(".remove-row-btn")?.addEventListener("click", () => row.remove());
+      container.appendChild(row);
+    }
+
+    function addMatchingPairBuilderRow(leftVal = "", rightVal = "") {
+      const container = document.getElementById("matchingPairsRows");
+      if (!container) return;
+      const row = document.createElement("div");
+      row.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 items-center matching-builder-row";
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(leftVal)}" placeholder="عنصر العمود (أ)" class="sm:col-span-5 match-left-inp px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+        <input type="text" value="${escapeHtml(rightVal)}" placeholder="المقابل الصحيح في العمود (ب)" class="sm:col-span-6 match-right-inp px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+        <button type="button" class="sm:col-span-1 remove-row-btn px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">✕</button>
+      `;
+      row.querySelector(".remove-row-btn")?.addEventListener("click", () => row.remove());
+      container.appendChild(row);
+    }
+
+    function updateDiagramBuilderPreview() {
+      const preview = document.getElementById("diagramBuilderPreview");
+      if (!preview) return;
+      const preset = document.getElementById("diagramPresetSelect")?.value || "";
+      const src = platformState.uploadedDiagramDataUrl || (preset ? buildDiagramSvg(preset) : "");
+      if (!src) {
+        preview.innerHTML = "معاينة الرسمة ستظهر هنا...";
+        return;
+      }
+      preview.innerHTML = `<img src="${escapeHtml(src)}" alt="معاينة الرسمة" class="max-h-40 w-auto rounded-lg" />`;
+    }
+
+    document.getElementById("modeStudentBtn")?.addEventListener("click", () => setMode("student"));
+    document.getElementById("modeTeacherBtn")?.addEventListener("click", () => setMode("teacher"));
+
+    document.getElementById("toggleGradesModalBtn")?.addEventListener("click", () => {
+      const sec = document.getElementById("gradesSection");
+      if (!sec) return;
+      renderGradesTable();
+      sec.classList.toggle("hidden");
+      if (!sec.classList.contains("hidden")) {
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    document.getElementById("closeGradesBtn")?.addEventListener("click", () => {
+      document.getElementById("gradesSection")?.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".dept-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        platformState.dept = btn.dataset.dept;
+        platformState.examStarted = false;
+        platformState.currentQuestionIndex = 0;
+        platformState.studentAnswers = {};
+        savePlatformState();
+        renderDeptAndGradeUI();
+        renderExamsList();
+        selectExamAndPrepareTimer(false);
+        renderActiveExamQuestions();
+      });
+    });
+
+    document.querySelectorAll(".dept-grade-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        platformState.dept = btn.dataset.dept;
+        platformState.grade = Number(btn.dataset.grade) || 1;
+        platformState.examStarted = false;
+        platformState.currentQuestionIndex = 0;
+        platformState.studentAnswers = {};
+        savePlatformState();
+        renderDeptAndGradeUI();
+        renderExamsList();
+        selectExamAndPrepareTimer(false);
+        renderActiveExamQuestions();
+      });
+    });
+
+    document.getElementById("startExamBtn")?.addEventListener("click", () => {
+      const exam = getActiveExam();
+      if (!exam) {
+        showToast("اختر امتحاناً أولاً من القائمة أعلاه.", "warn");
+        return;
+      }
+      const nameInput = document.getElementById("studentNameInput");
+      const classInput = document.getElementById("studentClassInput");
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = "طالب تجريبي";
+      }
+      if (classInput && !classInput.value.trim()) {
+        classInput.value = GRADE_NAMES[exam.grade];
+      }
+      platformState.examStarted = true;
+      platformState.currentQuestionIndex = 0;
+      selectExamAndPrepareTimer(true);
+      renderActiveExamQuestions();
+      showToast(`بدأ الامتحان: ${exam.title}`, "success");
+    });
+
+    document.getElementById("startOrResetTimerBtn")?.addEventListener("click", () => {
+      selectExamAndPrepareTimer(platformState.examStarted);
+      showToast("تمت إعادة ضبط مؤقت الامتحان.", "info");
+    });
+
+    document.getElementById("confirmAndShowResultBtn")?.addEventListener("click", () => {
+      document.getElementById("submissionConfirmModal")?.classList.add("hidden");
+      finalizeAndDisplayExamResult();
+    });
+
+    document.getElementById("cancelSubmissionBtn")?.addEventListener("click", () => {
+      document.getElementById("submissionConfirmModal")?.classList.add("hidden");
+    });
+
+    document.getElementById("printExamResultBtn")?.addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("createExamForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dept = document.getElementById("newExamDept")?.value || "computers";
+      const grade = Number(document.getElementById("newExamGrade")?.value) || 2;
+      const title = String(document.getElementById("newExamTitle")?.value || "").trim();
+      const durationMinutes = Number(document.getElementById("newExamDuration")?.value) || 40;
+      const description = String(document.getElementById("newExamDesc")?.value || "").trim();
+      if (!title) return;
+
+      const newExam = {
+        id: `exam-${Date.now()}`,
+        dept,
+        grade,
+        title,
+        description,
+        durationMinutes,
+        questions: []
+      };
+
+      platformState.exams.push(newExam);
+      platformState.dept = dept;
+      platformState.grade = grade;
+      platformState.activeExamId = newExam.id;
+      savePlatformState();
+      updateHeaderStats();
+
+      e.target.reset();
+      document.getElementById("newExamDuration").value = "40";
+      populateTargetExamSelect();
+      renderTeacherManageExamsList();
+      renderDeptAndGradeUI();
+      renderExamsList();
+      selectExamAndPrepareTimer(false);
+      renderActiveExamQuestions();
+      showToast(`تمت إضافة الامتحان «${title}» بنجاح.`, "success");
+    });
+
+    document.getElementById("confirmDeleteExamBtn")?.addEventListener("click", () => {
+      const idToDelete = platformState.pendingDeleteExamId;
+      document.getElementById("deleteExamConfirmModal")?.classList.add("hidden");
+      platformState.pendingDeleteExamId = null;
+      if (!idToDelete) return;
+
+      const deletedExam = platformState.exams.find((ex) => ex.id === idToDelete);
+      platformState.exams = platformState.exams.filter((ex) => ex.id !== idToDelete);
+
+      if (platformState.activeExamId === idToDelete) {
+        const nextSameFilter = getFilteredExams()[0] || platformState.exams[0] || null;
+        platformState.activeExamId = nextSameFilter ? nextSameFilter.id : null;
+        platformState.examStarted = false;
+        platformState.studentAnswers = {};
+      }
+
+      savePlatformState();
+      updateHeaderStats();
+      populateTargetExamSelect();
+      renderTeacherManageExamsList();
+      renderDeptAndGradeUI();
+      renderExamsList();
+      selectExamAndPrepareTimer(false);
+      renderActiveExamQuestions();
+      showToast(`تم مسح الامتحان «${deletedExam?.title || ""}» بنجاح.`, "success");
+    });
+
+    document.getElementById("cancelDeleteExamBtn")?.addEventListener("click", () => {
+      platformState.pendingDeleteExamId = null;
+      document.getElementById("deleteExamConfirmModal")?.classList.add("hidden");
+    });
+
+    document.getElementById("qTypeSelect")?.addEventListener("change", updateBuilderQuestionTypeFields);
+    document.getElementById("addDiagramLabelRowBtn")?.addEventListener("click", () => addDiagramLabelBuilderRow());
+    document.getElementById("addMatchingPairBtn")?.addEventListener("click", () => addMatchingPairBuilderRow());
+    document.getElementById("diagramPresetSelect")?.addEventListener("change", () => {
+      platformState.uploadedDiagramDataUrl = "";
+      updateDiagramBuilderPreview();
+    });
+
+    document.getElementById("diagramFileInput")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        platformState.uploadedDiagramDataUrl = String(reader.result || "");
+        updateDiagramBuilderPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("addQuestionForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targetExamId = document.getElementById("targetExamSelect")?.value;
+      const exam = platformState.exams.find((ex) => ex.id === targetExamId);
+      if (!exam) {
+        showToast("يرجى اختيار امتحان أولاً.", "warn");
+        return;
+      }
+
+      const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+      const prompt = String(document.getElementById("qPromptInput")?.value || "").trim();
+      if (!prompt) return;
+
+      const newQuestion = {
+        id: `q-${Date.now()}`,
+        type: qType,
+        prompt
+      };
+
+      if (qType === "mcq") {
+        const opts = [0, 1, 2, 3].map((i) => String(document.getElementById(`mcqOpt${i}`)?.value || "").trim());
+        if (opts.some((o) => !o)) {
+          showToast("يرجى ملء جميع الاختيارات الأربعة.", "warn");
+          return;
+        }
+        newQuestion.options = opts;
+        newQuestion.correctIndex = Number(document.getElementById("mcqCorrectIndex")?.value) || 0;
+      } else if (qType === "tf") {
+        newQuestion.correctBoolean = document.getElementById("tfCorrectSelect")?.value === "true";
+      } else if (qType === "diagram") {
+        const preset = document.getElementById("diagramPresetSelect")?.value || "cleaning";
+        newQuestion.imageSrc = platformState.uploadedDiagramDataUrl || buildDiagramSvg(preset);
+        const labels = [];
+        document.querySelectorAll(".diagram-builder-row").forEach((row) => {
+          const num = String(row.querySelector(".diag-num-inp")?.value || "").trim();
+          const answer = String(row.querySelector(".diag-ans-inp")?.value || "").trim();
+          if (num && answer) labels.push({ num, answer });
+        });
+        if (!labels.length) {
+          showToast("يرجى إضافة بيان رقم واحد على الأقل للرسمة.", "warn");
+          return;
+        }
+        newQuestion.labels = labels;
+      } else if (qType === "matching") {
+        const leftItems = [];
+        const rightItems = [];
+        const correctNumbers = [];
+        document.querySelectorAll(".matching-builder-row").forEach((row) => {
+          const l = String(row.querySelector(".match-left-inp")?.value || "").trim();
+          const r = String(row.querySelector(".match-right-inp")?.value || "").trim();
+          if (l && r) {
+            leftItems.push(l);
+            rightItems.push(r);
+            correctNumbers.push(rightItems.length);
+          }
+        });
+        if (!leftItems.length) {
+          showToast("يرجى إضافة زوج توصيل واحد على الأقل.", "warn");
+          return;
+        }
+        newQuestion.leftItems = leftItems;
+        newQuestion.rightItems = rightItems;
+        newQuestion.correctNumbers = correctNumbers;
+      }
+
+      exam.questions.push(newQuestion);
+      savePlatformState();
+      populateTargetExamSelect();
+      renderTeacherManageExamsList();
+      renderExamsList();
+      if (platformState.activeExamId === exam.id) {
+        selectExamAndPrepareTimer(false);
+        renderActiveExamQuestions();
+      }
+
+      document.getElementById("qPromptInput").value = "";
+      [0, 1, 2, 3].forEach((i) => {
+        const el = document.getElementById(`mcqOpt${i}`);
+        if (el) el.value = "";
+      });
+      platformState.uploadedDiagramDataUrl = "";
+      showToast(`تمت إضافة السؤال إلى امتحان «${exam.title}» بنجاح.`, "success");
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadPlatformState();
+      updateHeaderStats();
+      renderDeptAndGradeUI();
+      renderExamsList();
+      selectExamAndPrepareTimer(false);
+      renderActiveExamQuestions();
+    });
+  </script>
+</body>
+</html>
